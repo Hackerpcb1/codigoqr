@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Códigos QR - Escuela Superior Vocacional Pablo Colón Berdecia</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .logo-container {
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            padding: 5px;
+            overflow: hidden;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .school-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .school-subtitle {
+            font-size: 13px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .content {
+            padding: 40px 35px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #718096;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            color: #a0aec0;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #cbd5e0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-clear:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .qr-section {
+            text-align: center;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+        }
+
+        #qrcode canvas,
+        #qrcode img {
+            border-radius: 8px;
+        }
+
+        .qr-placeholder {
+            color: #a0aec0;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qr-placeholder i {
+            font-size: 48px;
+            opacity: 0.3;
+        }
+
+        .download-btn {
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .download-btn:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        .footer {
+            background: #f7fafc;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .footer-icon {
+            color: #667eea;
+            margin: 0 3px;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #c53030;
+            border-left: 4px solid #f56565;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #2f855a;
+            border-left: 4px solid #48bb78;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+
+            .content {
+                padding: 30px 25px;
+            }
+
+            .title {
+                font-size: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-generate {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Encabezado con logo -->
+    <div class="header">
+        <div class="logo-container">
+            <div class="logo">
+                <!-- Reemplaza "logo-escuela.png" con el nombre de tu archivo de logo -->
+                <img src="galeria/image1.png" alt="Logo Escuela Pablo Colón Berdecia">
+            </div>
+        </div>
+        <div class="school-name">Escuela Superior Vocacional Pablo Colón Berdecia</div>
+        <div class="school-subtitle">Generador de Códigos QR Académico</div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="content">
+        <h1 class="title">Crear Código QR</h1>
+        <p class="description">
+            Ingrese el enlace del material educativo, tarea o recurso que desea compartir mediante código QR
+        </p>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="input-group">
+            <label class="input-label" for="link">
+                <i class="fas fa-link"></i> Enlace del Material
+            </label>
+            <div class="input-wrapper">
+                <i class="fas fa-globe input-icon"></i>
+                <input
+                    type="url"
+                    id="link"
+                    placeholder="https://ejemplo.com/material-educativo"
+                    autocomplete="url"
+                >
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-generate" onclick="generateQR()">
+                <i class="fas fa-qrcode"></i>
+                Generar Código QR
+            </button>
+            <button class="btn-clear" onclick="clearQR()">
+                <i class="fas fa-eraser"></i>
+                Limpiar
+            </button>
+        </div>
+
+        <div class="qr-section">
+            <div id="qrcode"></div>
+            <div id="qr-placeholder" class="qr-placeholder">
+                <i class="fas fa-qrcode"></i>
+                <span>El código QR aparecerá aquí</span>
+            </div>
+            <button class="download-btn" id="download-btn" onclick="downloadQR()">
+                <i class="fas fa-download"></i>
+                Descargar Código QR
+            </button>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <div class="footer">
+        <div class="footer-text">
+            <i class="fas fa-school footer-icon"></i>
+            Herramienta educativa desarrollada para facilitar el acceso a recursos académicos
+            <br>
+            © 2026 Escuela Vocacional Pablo Colón Berdecia
+        </div>
+    </div>
+</div>
+
+<script>
+    const qrContainer = document.getElementById("qrcode");
+    const qrPlaceholder = document.getElementById("qr-placeholder");
+    const downloadBtn = document.getElementById("download-btn");
+    const alertBox = document.getElementById("alert");
+    const linkInput = document.getElementById("link");
+    let qrcode = null;
+
+    // Permitir generar con Enter
+    linkInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            generateQR();
+        }
+    });
+
+    function showAlert(message, type) {
+        alertBox.textContent = message;
+        alertBox.className = `alert alert-${type}`;
+        alertBox.style.display = 'block';
+
+        setTimeout(() => {
+            alertBox.style.display = 'none';
+        }, 3000);
+    }
+
+    function generateQR() {
+        const link = linkInput.value.trim();
+
+        if (link === "") {
+            showAlert("Por favor, ingrese un enlace válido", "error");
+            linkInput.focus();
+            return;
+        }
+
+        // Validar formato de URL básico
+        try {
+            new URL(link);
+        } catch (e) {
+            showAlert("El enlace ingresado no es válido. Debe comenzar con http:// o https://", "error");
+            return;
+        }
+
+        // Limpiar QR anterior si existe
+        qrContainer.innerHTML = "";
+
+        // Crear nuevo QR
+        qrcode = new QRCode(qrContainer, {
+            text: link,
+            width: 200,
+            height: 200,
+            colorDark: "#2d3748",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // Ocultar placeholder y mostrar botón de descarga
+        qrPlaceholder.style.display = 'none';
+        downloadBtn.style.display = 'inline-flex';
+
+        showAlert("¡Código QR generado exitosamente!", "success");
+    }
+
+    function clearQR() {
+        linkInput.value = "";
+        qrContainer.innerHTML = "";
+        qrPlaceholder.style.display = 'flex';
+        downloadBtn.style.display = 'none';
+        alertBox.style.display = 'none';
+        linkInput.focus();
+    }
+
+    function downloadQR() {
+        const canvas = qrContainer.querySelector('canvas');
+        if (canvas) {
+            const link = document.createElement('a');
+            link.download = 'codigo-qr-pcb.png';
+            link.href = canvas.toDataURL();
+            link.click();
+            showAlert("Código QR descargado correctamente", "success");
+        }
+    }
+</script>
+
+</body>
+</html>
